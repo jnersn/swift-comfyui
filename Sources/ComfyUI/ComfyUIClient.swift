@@ -36,17 +36,21 @@ public struct ComfyUIClient: Sendable {
 
     /// Queues an API-format `workflow` (`POST /prompt`). `clientID` is the ID the WebSocket was
     /// opened with, so its progress events reach that socket. Each prompt asks for latent previews
-    /// (`extra_data.preview_method = auto`), whatever the server was launched with.
+    /// (`extra_data.preview_method = auto`), whatever the server was launched with; with `previews`
+    /// false it asks for none (`none`), for graphs whose sampler cannot make them. On ComfyUI 0.35.0
+    /// the CogVideoX wrapper's sampler fails every prompt that asks for previews.
     ///
     /// A workflow the server refuses throws ``ComfyUIError/promptRejected(statusCode:_:)``, whose
     /// ``ComfyUIPromptRejection`` names the failed nodes and inputs.
-    public func queuePrompt(_ workflow: [String: ComfyUINode], clientID: String) async throws -> ComfyUIPromptResponse {
+    public func queuePrompt(
+        _ workflow: [String: ComfyUINode], clientID: String, previews: Bool = true
+    ) async throws -> ComfyUIPromptResponse {
         let url = baseURL.appendingPathComponent("prompt")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        let body = ComfyUIPromptRequest(prompt: workflow, clientID: clientID)
+        let body = ComfyUIPromptRequest(prompt: workflow, clientID: clientID, previews: previews)
         request.httpBody = try JSONEncoder().encode(body)
 
         // A rejected workflow comes back as an error status whose body says which node and

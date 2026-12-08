@@ -14,7 +14,7 @@ no dependencies.
 | Call | Server API |
 |---|---|
 | `ComfyUIClient.checkConnection()` | `GET /system_stats`: the server answers, and its version |
-| `queuePrompt(_:clientID:)` | `POST /prompt` with an API-format workflow; asks for latent previews per prompt |
+| `queuePrompt(_:clientID:previews:)` | `POST /prompt` with an API-format workflow; asks for latent previews per prompt unless told not to |
 | `ComfyUIWebSocket.events()` | `/ws`: queue size, step progress, previews, node and prompt completion, errors |
 | `getHistory(promptID:)`, `ComfyUIHistoryEntry.outcome` | `GET /history/{id}`: whether a prompt succeeded, failed or is still pending, and its output files |
 | `downloadOutput(filename:subfolder:type:to:limit:)` | `GET /view`, streamed to a file |
@@ -84,7 +84,7 @@ events: for await event in events {
 
 let entry = try await client.getHistory(promptID: prompt.promptID)
 try entry.outcome.requireSucceeded()
-for image in entry.outputs.values.flatMap({ $0.images ?? [] }) where image.type == "output" {
+for image in entry.outputs.values.flatMap(\.files) where image.type == "output" {
     let file = URL(fileURLWithPath: image.filename)
     _ = try await client.downloadOutput(filename: image.filename, subfolder: image.subfolder, type: image.type, to: file)
 }

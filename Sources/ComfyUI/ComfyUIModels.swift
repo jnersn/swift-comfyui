@@ -10,8 +10,14 @@ struct ComfyUIPromptRequest: Encodable, Sendable {
     /// no previews: a server started without the flag sends no binary preview frames to any
     /// client that does not ask. "auto" is ComfyUI's cheap latent-to-RGB approximation; TAESD
     /// is a separate opt-in method (`latent_preview.get_previewer`, applied per prompt by
-    /// `execution.py` → `set_preview_method`).
-    var extraData: [String: String] = ["preview_method": "auto"]
+    /// `execution.py` → `set_preview_method`). "none" turns previews off for the prompt.
+    let extraData: [String: String]
+
+    init(prompt: [String: ComfyUINode], clientID: String, previews: Bool = true) {
+        self.prompt = prompt
+        self.clientID = clientID
+        extraData = ["preview_method": previews ? "auto" : "none"]
+    }
 
     enum CodingKeys: String, CodingKey {
         case prompt
@@ -50,7 +56,7 @@ struct ComfyUIUploadResponse: Decodable, Sendable {
     let subfolder: String
 }
 
-/// The server's reply to ``ComfyUIClient/queuePrompt(_:clientID:)``.
+/// The server's reply to ``ComfyUIClient/queuePrompt(_:clientID:previews:)``.
 public struct ComfyUIPromptResponse: Decodable, Sendable {
     /// The ID the server gave the prompt; WebSocket events and the history use it.
     public let promptID: String
@@ -151,17 +157,38 @@ public struct ComfyUIHistoryEntry: Decodable, Sendable {
 
     /// One node's outputs.
     public struct NodeOutput: Decodable, Sendable {
-        /// The node's images, if it produced any.
+        /// The files the node reported under `images`, if any. Besides still images these are the
+        /// videos and animations of ComfyUI's own save nodes (`SaveVideo`, `SaveWEBM`,
+        /// `SaveAnimatedWEBP`), which report there too.
         public let images: [OutputImage]?
+        /// The files the node reported under `gifs`, if any: the key VideoHelperSuite's
+        /// `VHS_VideoCombine` uses for every format it writes (MP4, WebM, GIF, ...).
+        public let videos: [OutputImage]?
+
+        /// Every file the node reported, ``images`` first.
+        public var files: [OutputImage] { (images ?? []) + (videos ?? []) }
+
+        enum CodingKeys: String, CodingKey {
+            case images
+            case videos = "gifs"
+        }
+
+        /// Decodes `images` as before; a `gifs` value of another shape is ignored, so a custom
+        /// node's variant never costs a prompt its images.
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            images = try container.decodeIfPresent([OutputImage].self, forKey: .images)
+            videos = try? container.decodeIfPresent([OutputImage].self, forKey: .videos)
+        }
     }
 
-    /// An image on the server, downloadable with ``ComfyUIClient/downloadOutput(filename:subfolder:type:to:limit:)``.
+    /// An image or video on the server, downloadable with ``ComfyUIClient/downloadOutput(filename:subfolder:type:to:limit:)``.
     public struct OutputImage: Decodable, Sendable {
         /// The file name in the server's folder.
         public let filename: String
         /// The subfolder within it, or empty.
         public let subfolder: String
-        /// `output` for saved images (`SaveImage`), `temp` for previews (`PreviewImage`).
+        /// `output` for saved files (`SaveImage`, `SaveVideo`), `temp` for previews (`PreviewImage`).
         public let type: String
     }
 }

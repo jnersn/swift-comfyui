@@ -11,7 +11,7 @@ public final class ComfyUIWebSocket: Sendable {
     let url: URL
 
     /// A socket for `endpoint`. `clientID` must be the one passed to
-    /// ``ComfyUIClient/queuePrompt(_:clientID:)`` for that prompt's events to arrive here.
+    /// ``ComfyUIClient/queuePrompt(_:clientID:previews:)`` for that prompt's events to arrive here.
     /// Nothing connects until ``events()`` is called.
     public init(endpoint: ComfyUIEndpoint, clientID: String) {
         url = endpoint.webSocketURL(clientID: clientID)
