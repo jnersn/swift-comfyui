@@ -2,6 +2,12 @@
 
 The package uses semantic versioning. Before 1.0.0, a minor version may change the public API.
 
+## 0.2.0
+
+- `ComfyUIHistoryEntry.NodeOutput.videos` decodes the files a node reports under `gifs`, the key VideoHelperSuite's `VHS_VideoCombine`
+  uses for its videos, and `NodeOutput.files` lists every reported file (`images`, then `videos`). ComfyUI's own `SaveVideo`, `SaveWEBM`
+  and `SaveAnimatedWEBP` already report under `images`. Checked against ComfyUI 0.35.0.
+
 ## 0.1.0
 
 First release.

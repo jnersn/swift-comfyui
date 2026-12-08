@@ -84,7 +84,7 @@ events: for await event in events {
 
 let entry = try await client.getHistory(promptID: prompt.promptID)
 try entry.outcome.requireSucceeded()
-for image in entry.outputs.values.flatMap({ $0.images ?? [] }) where image.type == "output" {
+for image in entry.outputs.values.flatMap(\.files) where image.type == "output" {
     let file = URL(fileURLWithPath: image.filename)
     _ = try await client.downloadOutput(filename: image.filename, subfolder: image.subfolder, type: image.type, to: file)
 }
