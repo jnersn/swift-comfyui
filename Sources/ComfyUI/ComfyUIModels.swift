@@ -10,8 +10,14 @@ struct ComfyUIPromptRequest: Encodable, Sendable {
     /// no previews: a server started without the flag sends no binary preview frames to any
     /// client that does not ask. "auto" is ComfyUI's cheap latent-to-RGB approximation; TAESD
     /// is a separate opt-in method (`latent_preview.get_previewer`, applied per prompt by
-    /// `execution.py` → `set_preview_method`).
-    var extraData: [String: String] = ["preview_method": "auto"]
+    /// `execution.py` → `set_preview_method`). "none" turns previews off for the prompt.
+    let extraData: [String: String]
+
+    init(prompt: [String: ComfyUINode], clientID: String, previews: Bool = true) {
+        self.prompt = prompt
+        self.clientID = clientID
+        extraData = ["preview_method": previews ? "auto" : "none"]
+    }
 
     enum CodingKeys: String, CodingKey {
         case prompt
@@ -50,7 +56,7 @@ struct ComfyUIUploadResponse: Decodable, Sendable {
     let subfolder: String
 }
 
-/// The server's reply to ``ComfyUIClient/queuePrompt(_:clientID:)``.
+/// The server's reply to ``ComfyUIClient/queuePrompt(_:clientID:previews:)``.
 public struct ComfyUIPromptResponse: Decodable, Sendable {
     /// The ID the server gave the prompt; WebSocket events and the history use it.
     public let promptID: String
