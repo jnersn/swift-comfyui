@@ -37,7 +37,7 @@ the consumer has not read yet are queued with a bound too: progress updates coal
 Add the package with Swift Package Manager and depend on the `ComfyUI` product:
 
 ```swift
-.package(url: "https://github.com/nordlate/swift-comfyui", from: "0.1.0")
+.package(url: "https://github.com/jnersn/swift-comfyui", from: "0.1.0")
 ```
 
 ```swift
