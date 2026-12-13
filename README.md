@@ -134,7 +134,7 @@ The tests answer HTTP requests with a `URLProtocol` stub, and use a TCP listener
 
 ## Contributing
 
-Maintained for the needs of the app that uses it; contributions are welcome. See `CONTRIBUTING.md`.
+Maintained for the needs of the app that uses it, with no promised roadmap, support window or response time. Contributions are welcome: open an issue before starting anything beyond a small fix. A fix or a new server call comes with a test (the tests answer requests with `StubURLProtocol`, so no ComfyUI server is needed) and a note in `CHANGELOG.md`, and names the ComfyUI version whose behaviour it relies on. Contributions are licensed under this repository's MIT License.
 
 ## Licence
 
