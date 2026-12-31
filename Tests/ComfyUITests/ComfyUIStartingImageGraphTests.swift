@@ -1,5 +1,5 @@
-import XCTest
 @testable import ComfyUI
+import XCTest
 
 /// A starting image on ComfyUI: a text-to-image graph is rewritten to start from the uploaded
 /// image (`ComfyUIStartingImageGraph`), and the upload is a multipart `POST /upload/image`.

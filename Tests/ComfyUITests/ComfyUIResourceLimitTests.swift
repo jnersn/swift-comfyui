@@ -1,6 +1,6 @@
+@testable import ComfyUI
 import Foundation
 import XCTest
-@testable import ComfyUI
 
 /// Response bodies and queued WebSocket events are bounded regardless of what the
 /// server declares or how fast it sends.
