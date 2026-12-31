@@ -1,5 +1,5 @@
-import XCTest
 @testable import ComfyUI
+import XCTest
 
 final class ComfyUIPromptRequestTests: XCTestCase {
 

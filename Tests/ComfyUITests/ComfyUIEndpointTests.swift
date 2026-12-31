@@ -1,5 +1,5 @@
-import XCTest
 @testable import ComfyUI
+import XCTest
 
 /// Host parsing, loopback detection, the transport rule and refused redirects.
 @MainActor

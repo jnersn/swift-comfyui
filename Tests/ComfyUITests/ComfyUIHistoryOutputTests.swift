@@ -1,5 +1,5 @@
-import XCTest
 @testable import ComfyUI
+import XCTest
 
 /// What a history entry's nodes report, as ComfyUI 0.35.0 and VideoHelperSuite wrote it.
 final class ComfyUIHistoryOutputTests: XCTestCase {

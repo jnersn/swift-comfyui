@@ -1,5 +1,5 @@
-import XCTest
 @testable import ComfyUI
+import XCTest
 
 /// Connection and submit errors the user can act on: failures are classified into
 /// advice, and `/prompt` rejections list the failed nodes and inputs.
